@@ -22,7 +22,7 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyTitle("Roblox Hours")]
 [assembly: AssemblyProduct("Roblox Hours")]
 [assembly: AssemblyDescription("Tracks how long you play Roblox on this PC")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 namespace RobloxHours
 {
@@ -143,7 +143,8 @@ namespace RobloxHours
         {
             int m = (int)Math.Floor(t.TotalMinutes);
             if (m < 1) return t > TimeSpan.Zero ? "under 1m" : "0m";
-            return m < 60 ? m + "m" : m % 60 == 0 ? m / 60 + "h" : m / 60 + "h " + m % 60 + "m";
+            string h = (m / 60).ToString("N0") + "h";
+            return m < 60 ? m + "m" : m % 60 == 0 ? h : h + " " + m % 60 + "m";
         }
 
         FrameworkElement IconFor(Game g, double size)
@@ -190,10 +191,10 @@ namespace RobloxHours
                 store.Set("period", v);
                 Draw();
             };
-            string[] values = { "week", "month", "year" }, names = { "Past week", "Past month", "Past year" },
-                notes = { "The last 7 days", "The last 30 days", "The last 12 months" };
+            string[] values = { "week", "month", "year", "all" }, names = { "Past week", "Past month", "Past year", "All time" },
+                notes = { "The last 7 days", "The last 30 days", "The last 12 months", "Everything together" };
             var cards = new List<FrameworkElement>();
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < values.Length; i++)
             {
                 string v = values[i];
                 var b = Btn("", i == 0 ? yellow : panel, ink, () => choose(v));
@@ -206,7 +207,7 @@ namespace RobloxHours
             var p = V(
                 T("Which Roblox hours do you want to see?", 34, true, ink),
                 M(T("Pick one to start. You can switch any time at the top of the app.", 16, false, soft), 0, 8, 0, 28),
-                Columns(14, new double[] { 1, 1, 1 }, cards.ToArray()),
+                Columns(14, new double[] { 1, 1, 1, 1 }, cards.ToArray()),
                 M(shortcut, 0, 28, 0, 10), auto,
                 M(T("Roblox only keeps its records for a short time, so your first totals cover just what is still on this PC. Roblox Hours saves everything from now on, and your week, month and year fill in as you play.", 14, false, soft), 0, 28, 0, 0));
             p.MaxWidth = 820;
@@ -224,19 +225,31 @@ namespace RobloxHours
                 : Btn("Settings", panel, ink, () => { view = "settings"; Draw(); });
             if (view == "settings") return Columns(12, new double[] { 0, 1, 0 }, logo, name, gear);
             return Columns(12, new double[] { 0, 1, 0, 0 }, logo, name,
-                Segments(new[] { "Week", "Month", "Year" }, new[] { "week", "month", "year" }, store.Get("period", "week"),
+                Segments(new[] { "Week", "Month", "Year", "All time" }, new[] { "week", "month", "year", "all" }, store.Get("period", "week"),
                     v => { store.Set("period", v); showAll = false; Draw(); }), gear);
         }
 
         FrameworkElement Home()
         {
             string period = store.Get("period", "week");
+            bool allTime = period == "all";
+            double before = allTime ? store.Before : 0;
             string word = period == "week" ? "past 7 days" : period == "month" ? "past 30 days" : "past 12 months";
             var st = Stats.For(store, period, DateTime.Now);
             var live = store.Sessions().LastOrDefault(s => s.Live);
 
             // left: total, stats, chart
-            var left = V(T(Dur(st.Total), 60, true, ink), T("played in the " + word, 16, false, soft));
+            var left = V(T((before > 0 ? "About " : "") + Dur(st.Total + TimeSpan.FromHours(before)), before > 0 ? 46 : 60, true, ink),
+                T(!allTime ? "played in the " + word : before > 0 ? "played in your whole Roblox life" : "played since tracking began", 16, false, soft));
+            if (allTime)
+            {
+                left.Children.Add(M(T(before > 0
+                    ? Dur(st.Total) + " tracked by this app, plus your estimate of " + Dur(TimeSpan.FromHours(before)) + " from before."
+                    : "Roblox doesn't share your lifetime hours. Add an estimate of what you played before this app to see your whole total.", 14, false, ink), 0, 6, 0, 10));
+                var add = Btn(before > 0 ? "Change my estimate" : "Add my earlier hours", panel, ink, () => { view = "settings"; Draw(); });
+                add.HorizontalAlignment = HorizontalAlignment.Left;
+                left.Children.Add(add);
+            }
             if (st.Previous.HasValue && st.Previous.Value > TimeSpan.Zero)
             {
                 var diff = st.Total - st.Previous.Value;
@@ -249,7 +262,7 @@ namespace RobloxHours
             left.Children.Add(M(Columns(12, new double[] { 1, 1, 1, 1 },
                 stat(Dur(st.PerDay), "a day on average"), stat(Dur(st.Longest), "longest session"),
                 stat(st.Visits.ToString("N0"), st.Visits == 1 ? "session" : "sessions"), stat(st.Streak + (st.Streak == 1 ? " day" : " days"), "current streak")), 0, 24, 0, 28));
-            left.Children.Add(T(period == "year" ? "Hours each month" : "Hours each day", 16, true, ink));
+            left.Children.Add(T(allTime ? "Hours tracked over time" : period == "year" ? "Hours each month" : "Hours each day", 16, true, ink));
             left.Children.Add(M(Chart(st.Buckets), 0, 12, 0, 0));
 
             // right: ranking, number 1 first
@@ -395,8 +408,8 @@ namespace RobloxHours
             }));
             foreach (var b in new[] { export, clear, remove }) b.HorizontalAlignment = HorizontalAlignment.Left;
 
-            var p = V(Header(),
-                M(T("Daily reminder", 20, true, ink), 0, 32, 0, 4),
+            var p = V(Header(), M(EarlierHours(), 0, 32, 0, 0),
+                M(T("Daily reminder", 20, true, ink), 0, 24, 0, 4),
                 M(T("Get a notification when you've played this long in one day.", 14, false, soft), 0, 0, 0, 12), limit,
                 M(T("Running", 20, true, ink), 0, 32, 0, 12), M(auto, 0, 0, 0, 10), keep,
                 M(T("Your data", 20, true, ink), 0, 32, 0, 4),
@@ -404,6 +417,50 @@ namespace RobloxHours
                 M(export, 0, 0, 0, 10), M(clear, 0, 0, 0, 10), remove,
                 M(T("Roblox Hours is a fan-made app. It is not made or endorsed by Roblox Corporation.", 13, false, soft), 0, 32, 0, 0));
             return p;
+        }
+
+        FrameworkElement EarlierHours()
+        {
+            Func<string, string, TextBox> box = (id, name) =>
+            {
+                var b = new TextBox { Text = store.Get(id, ""), Width = 110, Padding = new Thickness(8, 6, 8, 6), FontSize = 15, MaxLength = 9, Background = bg, Foreground = ink, CaretBrush = ink, BorderBrush = soft, HorizontalAlignment = HorizontalAlignment.Left };
+                AutomationProperties.SetName(b, name);
+                return b;
+            };
+            var years = box("beforeYears", "Years you had been playing");
+            var weekly = box("beforeWeekly", "Hours a week");
+            var total = box("beforeTotalBox", "Hours before this app");
+            if (store.Before > 0) total.Text = store.Before.ToString("0.##");
+            var note = T("", 14, true, ink);
+            Func<string, double> read = s => { double v; return double.TryParse(s, out v) && v >= 0 && v <= Store.MaxBefore ? v : -1; };
+            TextChangedEventHandler work = delegate
+            {
+                double y = read(years.Text), w = read(weekly.Text);
+                if (y >= 0 && w >= 0) total.Text = Math.Round(Math.Min(y, 100) * 52.18 * Math.Min(w, 168)).ToString("0");
+            };
+            years.TextChanged += work;
+            weekly.TextChanged += work;
+            var save = Btn("Save", ink, bg, () =>
+            {
+                double h = total.Text.Trim() == "" ? 0 : read(total.Text);
+                if (h < 0) { note.Text = "Type the hours as a number, like 850."; return; }
+                store.Before = h;
+                store.Set("beforeYears", years.Text);
+                store.Set("beforeWeekly", weekly.Text);
+                store.Set("period", "all");
+                view = "home";
+                scroll.ScrollToTop();
+                Draw();
+            });
+            AutomationProperties.SetName(save, "Save earlier hours");
+            save.VerticalAlignment = VerticalAlignment.Bottom;
+            var row = new WrapPanel();
+            row.Children.Add(M(V(T("Years you'd been playing", 13, false, soft), years), 0, 0, 20, 0));
+            row.Children.Add(M(V(T("Hours a week, about", 13, false, soft), weekly), 0, 0, 20, 0));
+            row.Children.Add(M(V(T("Total hours before this app", 13, false, soft), total), 0, 0, 16, 0));
+            row.Children.Add(save);
+            return V(T("Hours before this app", 20, true, ink),
+                M(T("Fill in the first two boxes and the total works itself out, or type a total you already know. It's only added to All time.", 14, false, soft), 0, 4, 0, 12), row, M(note, 0, 8, 0, 0));
         }
 
         void Try(Action a)
@@ -537,8 +594,8 @@ namespace RobloxHours
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
 
             bool first;
-            using (new Mutex(true, data == null ? "RobloxHours.App" : "RobloxHours.Dev", out first))
-            using (var wake = new EventWaitHandle(false, EventResetMode.AutoReset, data == null ? "RobloxHours.Show" : "RobloxHours.DevShow"))
+            using (new Mutex(true, data == null ? "RobloxHours.App" : "RobloxHours.Dev" + data.GetHashCode(), out first))
+            using (var wake = new EventWaitHandle(false, EventResetMode.AutoReset, data == null ? "RobloxHours.Show" : "RobloxHours.DevShow" + data.GetHashCode()))
             {
                 if (!first) { wake.Set(); return; }   // already running: bring that window up
                 if (data == null) Installer.UpdateCopy();

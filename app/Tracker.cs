@@ -166,6 +166,18 @@ namespace RobloxHours
             }
         }
 
+        // Hours played before this app was installed: the player's own estimate, never measured.
+        public double Before
+        {
+            get
+            {
+                double h;
+                return double.TryParse(Get("before", "0"), NumberStyles.Float, CultureInfo.InvariantCulture, out h) && h > 0 && h <= MaxBefore ? h : 0;
+            }
+            set { Set("before", Math.Max(0, Math.Min(MaxBefore, value)).ToString("0.##", CultureInfo.InvariantCulture)); }
+        }
+        public const double MaxBefore = 200000;   // more than every hour since Roblox opened in 2006
+
         public List<Session> Sessions() { lock (gate) return sessions.Values.OrderBy(s => s.Start).ToList(); }
         public Game GameFor(long id)
         {
@@ -320,6 +332,7 @@ namespace RobloxHours
             lock (gate)
             {
                 Set("ignoreBefore", DateTime.UtcNow.Ticks.ToString());
+                Set("before", "0");
                 sessions.Clear();
                 seen.Clear();
                 SaveSessions();
@@ -405,7 +418,15 @@ namespace RobloxHours
             var st = new Stats();
             var today = nowLocal.Date;
             DateTime from, prev;
-            if (period == "year") { from = new DateTime(today.Year, today.Month, 1).AddMonths(-11); prev = from.AddMonths(-12); }
+            bool byYear = false, byMonth = period == "year";
+            if (period == "all")
+            {
+                var first = all.Count > 0 ? all[0].Start.ToLocalTime().Date : today;
+                byYear = first < new DateTime(today.Year, today.Month, 1).AddMonths(-11);   // over 12 months: one bar per year
+                byMonth = !byYear;
+                from = prev = new DateTime(first.Year, byYear ? 1 : first.Month, 1);
+            }
+            else if (period == "year") { from = new DateTime(today.Year, today.Month, 1).AddMonths(-11); prev = from.AddMonths(-12); }
             else { int n = period == "month" ? 30 : 7; from = today.AddDays(1 - n); prev = from.AddDays(-n); }
             DateTime a = from.ToUniversalTime(), b = today.AddDays(1).ToUniversalTime();
 
@@ -415,7 +436,7 @@ namespace RobloxHours
             if (all.Count > 0)
             {
                 st.First = all[0].Start.ToLocalTime();
-                if (all[0].Start <= prev.AddDays(1).ToUniversalTime()) st.Previous = Sum(Clip(line, prev.ToUniversalTime(), a));
+                if (period != "all" && all[0].Start <= prev.AddDays(1).ToUniversalTime()) st.Previous = Sum(Clip(line, prev.ToUniversalTime(), a));
                 var since = st.First.Value.Date > from ? st.First.Value.Date : from;
                 st.PerDay = TimeSpan.FromTicks(st.Total.Ticks / Math.Max(1, (today - since).Days + 1));
             }
@@ -434,13 +455,13 @@ namespace RobloxHours
             }
             st.Games = st.Games.OrderByDescending(r => r.Time).ToList();
 
-            for (var d = from; d <= today; d = period == "year" ? d.AddMonths(1) : d.AddDays(1))
+            for (var d = from; d <= today; d = byYear ? d.AddYears(1) : byMonth ? d.AddMonths(1) : d.AddDays(1))
             {
-                var e = period == "year" ? d.AddMonths(1) : d.AddDays(1);
+                var e = byYear ? d.AddYears(1) : byMonth ? d.AddMonths(1) : d.AddDays(1);
                 st.Buckets.Add(new Bucket
                 {
-                    Label = d.ToString(period == "year" ? "MMM" : period == "month" ? "MMM d" : "ddd"),
-                    Full = d.ToString(period == "year" ? "MMMM yyyy" : "dddd, MMM d"),
+                    Label = d.ToString(byYear ? "yyyy" : byMonth ? "MMM" : period == "month" ? "MMM d" : "ddd"),
+                    Full = d.ToString(byYear ? "yyyy" : byMonth ? "MMMM yyyy" : "dddd, MMM d"),
                     Time = Sum(Clip(line, d.ToUniversalTime(), e.ToUniversalTime()))
                 });
             }
