@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roblox Hours</title>
+<meta name="description" content="A free Windows app that shows how long you've played Roblox in the past week, month or year, and which games you play most.">
+<meta property="og:title" content="Roblox Hours">
+<meta property="og:description" content="See how long you've really played Roblox on your PC.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--yellow:#ffd23f;--ink:#191919;--soft:#575757;--blue:#1f6bc4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Rubik,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.in{max-width:1160px;margin:auto}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(36px,5.2vw,60px);line-height:1.05;font-weight:700;max-width:15ch;margin-inline:auto;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1;font-weight:700;text-wrap:balance}
+h3{font-size:20px;line-height:1.3;font-weight:700}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+nav{display:flex;align-items:center;gap:24px;font-weight:500}
+nav a{text-decoration:none;padding:10px 0}
+nav a:hover{text-decoration:underline}
+nav .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;margin-right:auto}
+.hero{background:linear-gradient(var(--yellow) 0 72%,#fff 72%);padding-top:14px;text-align:center}
+.hero header{padding-top:clamp(32px,5vw,64px)}
+.hero header p{max-width:48ch;margin:18px auto 26px;font-size:19px}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:19px;padding:16px 30px;border-radius:12px}
+.btn:hover{background:#383838}
+.hero header .note{font-size:15px;margin:12px auto 0}
+figure{margin:clamp(28px,4vw,48px) auto 0;max-width:980px}
+.win{border-radius:12px;overflow:hidden;background:#fff;border:1px solid #191919;box-shadow:0 28px 60px -18px #0006}
+.win div{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:13px;text-align:left;background:#efefec}
+.win img{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--soft);margin-top:14px}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 44px;margin-top:36px}
+.feat p,dd{color:var(--soft)}
+.feat p{margin-top:6px}
+.steps{background:var(--ink);color:#fff}
+ol{list-style:none;counter-reset:n;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 44px}
+li{counter-increment:n}
+li::before{content:counter(n);display:grid;place-items:center;width:56px;height:56px;background:var(--yellow);color:var(--ink);font-size:28px;font-weight:700;margin-bottom:16px}
+li p{color:#cfcfcf;margin-top:6px}
+.qa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px 56px}
+dl{margin:0}
+dt{font-weight:700;font-size:19px}
+dd{margin:6px 0 28px;max-width:66ch}
+dd:last-child{margin-bottom:0}
+.end{background:var(--yellow)}
+.end .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
+footer{font-size:15px;color:var(--soft);padding:28px max(5vw,16px)}
+@media(max-width:760px){.feat,ol,.qa{grid-template-columns:minmax(0,1fr)}nav{gap:16px}nav .opt{display:none}.hero{background:linear-gradient(var(--yellow) 0 86%,#fff 86%)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="band hero"><div class="in">
+  <nav aria-label="Main">
+    <a class="logo" href="#top" id="top"><img src="icon.png" width="32" height="32" alt="">Roblox Hours</a>
+    <a class="opt" href="#features">Features</a><a class="opt" href="#install">Install</a><a href="#questions">Questions</a>
+  </nav>
+  <header>
+    <h1>See how long you've really played Roblox</h1>
+    <p>Roblox Hours is a free app for your PC. It adds up your playtime for the past week, month or year and ranks the games you play most.</p>
+    <a class="btn" href="RobloxHours.exe" download>Download for Windows</a>
+    <p class="note" id="device">Works on Windows 10 and 11. No account needed.</p>
+  </header>
+  <figure>
+    <div class="win"><div><img src="icon.png" style="width:16px" alt="">Roblox Hours</div>
+    <img src="screenshot.png" width="2048" height="1302" alt="The app showing total hours for the past 7 days, a bar chart of hours each day, and a ranked list of games with the most played at the top"></div>
+    <figcaption>The app, shown with sample games.</figcaption>
+  </figure>
+</div></div>
+
+<main>
+<section class="band" id="features"><div class="in">
+  <h2>Everything about your playtime</h2>
+  <div class="feat">
+    <div><h3>Week, month or year</h3><p>The app asks which one you want the first time you open it. Switch whenever you like.</p></div>
+    <div><h3>Your number 1 game</h3><p>Your most played game goes right at the front, with every other game ranked below it.</p></div>
+    <div><h3>Hours each day</h3><p>A chart shows which days you played, and whether you're playing more or less than before.</p></div>
+    <div><h3>Streaks and records</h3><p>See your longest session, your daily average and how many days in a row you've played.</p></div>
+    <div><h3>Break reminders</h3><p>Pick a number of hours and get a notification when you reach it that day.</p></div>
+    <div><h3>Save it as a spreadsheet</h3><p>Export every session with the game, start time, end time and minutes played.</p></div>
+  </div>
+</div></section>
+
+<section class="band steps" id="install"><div class="in">
+  <h2>Set up in a minute</h2>
+  <ol>
+    <li><h3>Download and open it</h3><p>Open RobloxHours.exe. There is nothing else to install.</p></li>
+    <li><h3>Pick week, month or year</h3><p>You can also add it to your Start menu and have it start with Windows.</p></li>
+    <li><h3>Play Roblox</h3><p>Your time shows up by itself while you play. No need to press start or stop.</p></li>
+  </ol>
+</div></section>
+
+<section class="band" id="questions"><div class="in qa">
+  <h2>Questions</h2>
+  <dl>
+    <dt>Can it show hours from before I installed it?</dt>
+    <dd>Only recent ones. Roblox keeps records on your PC for a short time, often just a few days, and the app picks up whatever is there. After that it saves your history for good, so the month and year views fill in as you play.</dd>
+    <dt>Windows says it protected my PC. Why?</dt>
+    <dd>Windows shows that for new apps that don't have a paid signing certificate, and this one doesn't. You can read the code yourself (<a href="app/Tracker.cs">Tracker.cs</a> and <a href="app/App.cs">App.cs</a>) before deciding to run it. If the PC isn't yours, ask its owner first.</dd>
+    <dt>Does it need my Roblox password?</dt>
+    <dd>No, and it never asks for it. It reads the log files Roblox already writes on your PC.</dd>
+    <dt>Who can see my hours?</dt>
+    <dd>Only people who use your PC. Your history is saved there and isn't uploaded. The app contacts Roblox only to look up the names and pictures of games you've played.</dd>
+    <dt>Does it count my phone, tablet or console?</dt>
+    <dd>No. It counts Roblox played on the Windows PC where the app is installed.</dd>
+  </dl>
+</div></section>
+</main>
+
+<div class="band end"><div class="in"><h2>Find out your number 1 game</h2><a class="btn" href="RobloxHours.exe" download>Download for Windows</a></div></div>
+<footer><div class="in">Roblox Hours is a fan-made app. It is not made, endorsed or sponsored by Roblox Corporation. Roblox is a trademark of Roblox Corporation.</div></footer>
+<script>
+if (!/Windows NT/.test(navigator.userAgent))
+  document.getElementById('device').textContent = 'This app only works on a Windows PC, so open this page there to install it.';
+</script>
+</body>
+</html>
