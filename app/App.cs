@@ -22,7 +22,7 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyTitle("Roblox Hours")]
 [assembly: AssemblyProduct("Roblox Hours")]
 [assembly: AssemblyDescription("Tracks how long you play Roblox on this PC")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
 
 namespace RobloxHours
 {
@@ -37,6 +37,8 @@ namespace RobloxHours
         readonly Dictionary<string, BitmapImage> icons = new Dictionary<string, BitmapImage>();
         Forms.NotifyIcon tray;
         ScrollViewer scroll;
+        readonly ScaleTransform zoom = new ScaleTransform(1, 1);
+        WindowState beforeFull;
         string view = "home";
         bool quitting, showAll;
 
@@ -85,8 +87,22 @@ namespace RobloxHours
                 if (store.Get("trayTold", "") == "")
                 {
                     store.Set("trayTold", "1");
-                    Notify("Roblox Hours is still running", "Find it by the clock. Right-click it to quit.");
+                    Notify("Roblox Hours is still running", "Click it by the clock to open it again. To stop it, press Quit in the bottom right.");
                 }
+            };
+            // Bigger window, bigger everything, so full screen isn't a small island of text.
+            SizeChanged += (o, e) =>
+            {
+                double z = Math.Max(1, Math.Min(2.5, Math.Min(ActualWidth / 1040, ActualHeight / 690)));
+                zoom.ScaleX = zoom.ScaleY = z;
+            };
+            PreviewKeyDown += (o, e) =>
+            {
+                bool full = WindowStyle == WindowStyle.None;
+                if (e.Key != System.Windows.Input.Key.F11 && !(full && e.Key == System.Windows.Input.Key.Escape)) return;
+                e.Handled = true;
+                if (full) { WindowStyle = WindowStyle.SingleBorderWindow; WindowState = beforeFull; }
+                else { beforeFull = WindowState; WindowState = WindowState.Normal; WindowStyle = WindowStyle.None; WindowState = WindowState.Maximized; }
             };
             Draw();
         }
@@ -171,9 +187,31 @@ namespace RobloxHours
         {
             double at = scroll == null ? 0 : scroll.VerticalOffset;
             FrameworkElement body = store.Get("period", "") == "" ? Welcome() : view == "settings" ? SettingsView() : Home();
-            scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = M(body, 32, 24, 32, 32), Focusable = false };
-            Content = scroll;
+            if (double.IsInfinity(body.MaxWidth)) body.MaxWidth = view == "settings" ? 900 : 1240;
+            body.LayoutTransform = zoom;
+            scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = M(body, 32, 24, 32, 20), Focusable = false };
+            var page = new Grid();
+            page.RowDefinitions.Add(new RowDefinition());
+            page.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var foot = Footer();
+            Grid.SetRow(foot, 1);
+            page.Children.Add(scroll);
+            page.Children.Add(foot);
+            Content = page;
             scroll.ScrollToVerticalOffset(at);
+        }
+
+        FrameworkElement Footer()
+        {
+            var all = store.Sessions();
+            var note = T(store.Get("period", "") == "" ? "" : demo ? "Shown with sample games."
+                : all.Count > 0 ? "Your saved history starts " + all[0].Start.ToLocalTime().ToString("MMMM d, yyyy") + "." : "", 13, false, soft);
+            note.VerticalAlignment = VerticalAlignment.Center;
+            var quit = Btn("Quit", panel, ink, Quit);
+            quit.ToolTip = "Close the app completely. It stops tracking until you open it again.";
+            var row = M(Columns(12, new double[] { 1, 0 }, note, quit), 32, 8, 20, 10);
+            row.LayoutTransform = zoom;
+            return new Border { BorderBrush = line, BorderThickness = new Thickness(0, 1, 0, 0), Child = row };
         }
 
         FrameworkElement Welcome()
@@ -290,10 +328,7 @@ namespace RobloxHours
                 }
             }
 
-            string since = demo ? "Shown with sample games."
-                : st.First.HasValue ? "Your saved history starts " + st.First.Value.ToString("MMMM d, yyyy") + "."
-                : "";
-            return V(Header(), M(Columns(40, new double[] { 1.15, 1 }, left, right), 0, 28, 0, 0), M(T(since, 13, false, soft), 0, 28, 0, 0));
+            return V(Header(), M(Columns(40, new double[] { 1.15, 1 }, left, right), 0, 28, 0, 0));
         }
 
         static string Visits(int n) { return n + (n == 1 ? " session" : " sessions"); }
@@ -585,7 +620,7 @@ namespace RobloxHours
     {
         public static readonly string ExePath = Assembly.GetExecutingAssembly().Location;
 
-        // Options for development: --data <folder>, --demo <week|month|year>, --shot <png>, --settings
+        // Options for development: --data <folder>, --demo <week|month|year>, --shot <png>, --size <w>x<h>, --settings
         [STAThread]
         static void Main(string[] args)
         {
@@ -611,6 +646,7 @@ namespace RobloxHours
                 if (shot != null)
                 {
                     w.WindowStartupLocation = WindowStartupLocation.Manual;
+                    if (opt("--size") != null) { var wh = opt("--size").Split('x'); w.Width = double.Parse(wh[0]); w.Height = double.Parse(wh[1]); }
                     w.Left = -10000; w.ShowInTaskbar = false; w.ShowActivated = false;
                     w.Show();
                     var wait = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
