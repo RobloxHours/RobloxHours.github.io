@@ -1,6 +1,6 @@
 # Roblox Hours
 
-A Windows app that shows how long you've played Roblox in the past week, month or year, with your most played games ranked. This repository holds both the website and the app.
+A Windows app that shows how long you've played Roblox in the past week, month, year or all time, with your most played games ranked. This repository holds both the website and the app.
 
 - `index.html`, `screenshot.png`, `icon.png`: the website
 - `RobloxHours.exe`: the app people download

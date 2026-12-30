@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roblox Hours</title>
-<meta name="description" content="A free Windows app that shows how long you've played Roblox in the past week, month or year, and which games you play most.">
+<meta name="description" content="A free Windows app that shows how long you've played Roblox in the past week, month, year or all time, and which games you play most.">
 <meta property="og:title" content="Roblox Hours">
 <meta property="og:description" content="See how long you've really played Roblox on your PC.">
 <link rel="icon" href="icon.png">
@@ -67,7 +67,7 @@ footer{font-size:15px;color:var(--soft);padding:28px max(5vw,16px)}
   </nav>
   <header>
     <h1>See how long you've really played Roblox</h1>
-    <p>Roblox Hours is a free app for your PC. It adds up your playtime for the past week, month or year and ranks the games you play most.</p>
+    <p>Roblox Hours is a free app for your PC. It adds up your playtime for the past week, month, year or all time and ranks the games you play most.</p>
     <a class="btn" href="RobloxHours.exe" download>Download for Windows</a>
     <p class="note" id="device">Works on Windows 10 and 11. No account needed.</p>
   </header>
@@ -82,7 +82,7 @@ footer{font-size:15px;color:var(--soft);padding:28px max(5vw,16px)}
 <section class="band" id="features"><div class="in">
   <h2>Everything about your playtime</h2>
   <div class="feat">
-    <div><h3>Week, month or year</h3><p>The app asks which one you want the first time you open it. Switch whenever you like.</p></div>
+    <div><h3>Week, month, year or all time</h3><p>The app asks which one you want the first time you open it. Switch whenever you like.</p></div>
     <div><h3>Your number 1 game</h3><p>Your most played game goes right at the front, with every other game ranked below it.</p></div>
     <div><h3>Hours each day</h3><p>A chart shows which days you played, and whether you're playing more or less than before.</p></div>
     <div><h3>Streaks and records</h3><p>See your longest session, your daily average and how many days in a row you've played.</p></div>
@@ -95,7 +95,7 @@ footer{font-size:15px;color:var(--soft);padding:28px max(5vw,16px)}
   <h2>Set up in a minute</h2>
   <ol>
     <li><h3>Download and open it</h3><p>Open RobloxHours.exe. There is nothing else to install.</p></li>
-    <li><h3>Pick week, month or year</h3><p>You can also add it to your Start menu and have it start with Windows.</p></li>
+    <li><h3>Pick week, month, year or all time</h3><p>You can also add it to your Start menu and have it start with Windows.</p></li>
     <li><h3>Play Roblox</h3><p>Your time shows up by itself while you play. No need to press start or stop.</p></li>
   </ol>
 </div></section>
@@ -105,6 +105,10 @@ footer{font-size:15px;color:var(--soft);padding:28px max(5vw,16px)}
   <dl>
     <dt>Can it show hours from before I installed it?</dt>
     <dd>Only recent ones. Roblox keeps records on your PC for a short time, often just a few days, and the app picks up whatever is there. After that it saves your history for good, so the month and year views fill in as you play.</dd>
+    <dt>Can it show my whole life on Roblox?</dt>
+    <dd>As a close guess. Roblox doesn't share a lifetime total, so nobody can look up the exact number. Tell the app roughly how many years and hours a week you played before, and All time adds that estimate to everything it has tracked.</dd>
+    <dt>How do I get a newer version?</dt>
+    <dd>Right-click the Roblox Hours icon by the clock and choose Quit, then download and open the app again. Your saved hours stay.</dd>
     <dt>Windows says it protected my PC. Why?</dt>
     <dd>Windows shows that for new apps that don't have a paid signing certificate, and this one doesn't. You can read the code yourself (<a href="app/Tracker.cs">Tracker.cs</a> and <a href="app/App.cs">App.cs</a>) before deciding to run it. If the PC isn't yours, ask its owner first.</dd>
     <dt>Does it need my Roblox password?</dt>
